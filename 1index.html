@@ -1,0 +1,723 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10243a">
+<title>PEPS Safety Management</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#edf2f7;color:#172b40}
+button{border:0;padding:12px 15px;border-radius:9px;background:#087bb5;color:white;font-weight:bold;cursor:pointer}
+input,select,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd5df;border-radius:8px;font-size:14px}
+textarea{min-height:80px}
+header{background:#102b49;color:white;padding:18px;text-align:center}
+header h2{margin:5px}
+header p{font-size:12px;color:#c9d9e9}
+.login{min-height:100vh;background:linear-gradient(140deg,#071c35dd,#075b75cc),url('https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=1200&q=80') center/cover;display:flex;align-items:center;justify-content:center;padding:20px}
+.loginbox{background:#ffffffed;padding:25px;border-radius:18px;width:100%;max-width:420px}
+.loginbox h1{text-align:center;color:#102b49}
+.loginbox p{text-align:center;color:#50677b}
+#app{display:none}
+nav{display:flex;overflow-x:auto;gap:7px;padding:10px;background:#dce7f1}
+nav button{white-space:nowrap;background:white;color:#17344e;border:1px solid #ccd8e5}
+nav button.active{background:#087bb5;color:white}
+.page{padding:14px;max-width:950px;margin:auto}
+.card,.stat,.item{background:white;border-radius:12px;padding:14px;margin:10px 0;box-shadow:0 2px 8px #0000000b}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.stat strong{display:block;font-size:26px;color:#087bb5;margin-top:8px}
+.small{font-size:12px;color:#718093}
+.hidden{display:none!important}
+.item{border:1px solid #e2e8ef;overflow-wrap:anywhere}
+.item b{color:#123b5c}
+.danger{background:#bb3333}
+.green{background:#16845b}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions button{flex:1}
+label{font-size:13px;font-weight:bold}
+footer{text-align:center;padding:20px;color:#68798a;font-size:12px}
+img.preview{width:100%;max-height:180px;object-fit:cover;border-radius:8px;margin-top:8px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<section id="loginPage" class="login">
+<div class="loginbox">
+<h1>🛡️ PEPS SAFETY</h1>
+<p><b>SAFETY MANAGEMENT SYSTEM</b></p>
+<p>WORK SAFE... GO HOME SAFE...</p>
+<h2 style="text-align:center">LOGIN</h2>
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+<select id="role">
+<option>Admin</option>
+<option>Safety Officer</option>
+<option>Employee</option>
+</select>
+<button style="width:100%" onclick="login()">LOGIN</button>
+<p class="small">Demo login: admin / peps123</p>
+</div>
+</section>
+
+<!-- MAIN APP -->
+<section id="app">
+<header>
+<h2>🛡️ PEPS SAFETY MANAGEMENT</h2>
+<p>INNOVATION • QUALITY • PEOPLE</p>
+<p id="welcome"></p>
+<button onclick="logout()" class="danger">Logout</button>
+</header>
+
+<nav id="nav">
+<button class="active" onclick="showPage('dashboard',this)">Dashboard</button>
+<button onclick="showPage('employees',this)">Employees</button>
+<button onclick="showPage('observations',this)">Observations</button>
+<button onclick="showPage('incidents',this)">Incidents</button>
+<button onclick="showPage('ptw',this)">PTW</button>
+<button onclick="showPage('inspection',this)">Inspection</button>
+<button onclick="showPage('training',this)">Training</button>
+<button onclick="showPage('duties',this)">Duties</button>
+<button onclick="showPage('logs',this)">Activity Log</button>
+<button onclick="showPage('reports',this)">Reports</button>
+</nav>
+
+
+<!-- ADVANCED SAFETY DASHBOARD -->
+<div class="page" id="dashboard">
+
+<h2>PEPS EHS Dashboard</h2>
+<p class="small">Environment, Health & Safety Management Overview</p>
+
+<div class="grid">
+  <div class="stat">Total Employees
+    <strong id="totalEmployees">0</strong>
+  </div>
+  <div class="stat">Safety Observations
+    <strong id="totalObs">0</strong>
+  </div>
+  <div class="stat">Incidents / Near Miss
+    <strong id="totalInc">0</strong>
+  </div>
+  <div class="stat">Open PTW
+    <strong id="totalPTW">0</strong>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="stat">Inspections
+    <strong id="dashInspections">0</strong>
+  </div>
+  <div class="stat">Training Records
+    <strong id="dashTraining">0</strong>
+  </div>
+  <div class="stat">Pending Actions
+    <strong id="dashPending">0</strong>
+  </div>
+  <div class="stat">Closed PTW
+    <strong id="dashClosedPTW">0</strong>
+  </div>
+</div>
+
+<div class="card">
+  <h3>🏭 Plant-wise Safety Overview</h3>
+  <div id="plantDashboard"></div>
+</div>
+
+<div class="card">
+  <h3>📊 Monthly Safety Performance</h3>
+  <div id="monthlyDashboard"></div>
+</div>
+
+<div class="card">
+  <h3>📋 Recent Safety Activities</h3>
+  <div id="recentDashboard"></div>
+</div>
+
+<div class="card">
+  <h3>📢 WhatsApp Safety Update</h3>
+  <select id="waPlant">
+    <option>Foam Plant</option>
+    <option>Spring Unit</option>
+    <option>Old Cutting</option>
+    <option>Curing Yard</option>
+    <option>Quilting / Pillow</option>
+    <option>Mattress Dispatch</option>
+    <option>Injection Moulding</option>
+    <option>STP</option>
+    <option>Godown</option>
+  </select>
+  <textarea id="waMessage" placeholder="Enter safety message"></textarea>
+  <button class="green" onclick="shareWhatsApp()">Share on WhatsApp</button>
+  <p class="small">Select your WhatsApp group and send the prepared message manually.</p>
+</div>
+
+<div class="card">
+  <h3>⚠️ Daily Safety Reminder</h3>
+  <p>Ensure proper PPE usage, machine guarding, housekeeping, electrical safety and valid Permit to Work before starting hazardous activities.</p>
+</div>
+  <div class="card">
+  <h3>🏆 EHS Performance Score</h3>
+  <h1 id="safetyScore">0%</h1>
+  <p id="safetyScoreText">Safety performance overview</p>
+  </div>
+
+</div>
+
+
+<!-- EMPLOYEES -->
+<div class="page hidden" id="employees">
+<h2>Employee Registration</h2>
+<div class="card">
+<input id="empName" placeholder="Employee Name">
+<input id="empId" placeholder="Employee ID">
+<select id="empPlant">
+<option>Foam Plant</option><option>Spring Unit</option>
+<option>Old Cutting</option><option>Curing Yard</option>
+<option>Quilting / Pillow</option><option>Mattress Dispatch</option>
+<option>Injection Moulding</option><option>STP</option><option>Godown</option>
+</select>
+<select id="empShift">
+<option>Day Shift</option><option>Night Shift</option><option>Half Night Shift</option>
+</select>
+<input id="empDesignation" placeholder="Designation">
+<button onclick="saveEmployee()">Save Employee</button>
+</div>
+<div id="employeeList"></div>
+</div>
+
+<!-- OBSERVATIONS -->
+<div class="page hidden" id="observations">
+<h2>Safety Observation / Near Miss</h2>
+<div class="card">
+<input type="date" id="obsDate">
+<select id="obsPlant">
+<option value="">Select Plant</option>
+<option>Foam Plant</option>
+<option>Spring Unit</option>
+<option>Old Cutting</option>
+<option>Curing Yard</option>
+<option>Quilting / Pillow</option>
+<option>Mattress Dispatch</option>
+<option>Injection Moulding</option>
+<option>STP</option>
+<option>Godown</option>
+</select>
+<select id="obsType">
+<option>Unsafe Act</option><option>Unsafe Condition</option>
+<option>Near Miss</option><option>Good Practice</option>
+</select>
+<textarea id="obsDetails" placeholder="Observation details"></textarea>
+<textarea id="obsAction" placeholder="Corrective action"></textarea>
+<input id="obsOwner" placeholder="Responsible person">
+<label>Photo evidence</label>
+<input type="file" id="obsPhoto" accept="image/*">
+<button onclick="saveObservation()">Save Observation</button>
+</div>
+<div id="observationList"></div>
+</div>
+
+<!-- INCIDENTS -->
+<div class="page hidden" id="incidents">
+<h2>Accident / Incident Report</h2>
+<div class="card">
+<input type="datetime-local" id="incDate">
+<select id="obsPlant">
+<option value="">Select Plant</option>
+<option>Foam Plant</option>
+<option>Spring Unit</option>
+<option>Old Cutting</option>
+<option>Curing Yard</option>
+<option>Quilting / Pillow</option>
+<option>Mattress Dispatch</option>
+<option>Injection Moulding</option>
+<option>STP</option>
+<option>Godown</option>
+</select>
+<select id="incType">
+<option>Near Miss</option><option>First Aid</option>
+<option>Medical Treatment</option><option>Lost Time Injury</option>
+<option>Property Damage</option><option>Fire / Emergency</option>
+</select>
+<input id="incPerson" placeholder="Person involved">
+<textarea id="incDetails" placeholder="Incident description"></textarea>
+<textarea id="incAction" placeholder="Immediate action taken"></textarea>
+<input id="incOwner" placeholder="Investigation owner">
+<label>Photo evidence</label>
+<input type="file" id="incPhoto" accept="image/*">
+<button onclick="saveIncident()">Save Incident</button>
+</div>
+<div id="incidentList"></div>
+</div>
+
+
+<!-- ADVANCED PTW -->
+<div class="page hidden" id="ptw">
+<h2>Advanced Permit to Work</h2>
+
+<div class="card">
+<h3>New Work Permit</h3>
+
+<input id="ptwNo" placeholder="Permit Number">
+
+<select id="ptwPlant">
+<option value="">Select Plant</option>
+<option>Foam Plant</option>
+<option>Spring Unit</option>
+<option>Old Cutting</option>
+<option>Curing Yard</option>
+<option>Quilting / Pillow</option>
+<option>Mattress Dispatch</option>
+<option>Injection Moulding</option>
+<option>STP</option>
+<option>Godown</option>
+</select>
+
+<input id="ptwLocation" placeholder="Exact Work Location">
+
+<select id="ptwType">
+<option>Hot Work</option>
+<option>Work at Height</option>
+<option>Confined Space</option>
+<option>Electrical Work</option>
+<option>Maintenance Work</option>
+<option>Excavation Work</option>
+<option>General Work</option>
+</select>
+
+<select id="ptwRisk">
+<option>Low Risk</option>
+<option>Medium Risk</option>
+<option>High Risk</option>
+</select>
+
+<input id="ptwContractor" placeholder="Contractor / Department">
+<input id="ptwSupervisor" placeholder="Work Supervisor">
+<input id="ptwIssuer" placeholder="Permit Issued By">
+
+<label>Permit Start</label>
+<input type="datetime-local" id="ptwStart">
+
+<label>Permit End</label>
+<input type="datetime-local" id="ptwEnd">
+
+<h3>Safety Checklist</h3>
+
+<label><input type="checkbox" class="ptwCheck" value="PPE verified"> PPE verified</label>
+<label><input type="checkbox" class="ptwCheck" value="Work area inspected"> Work area inspected</label>
+<label><input type="checkbox" class="ptwCheck" value="LOTO verified"> LOTO verified</label>
+<label><input type="checkbox" class="ptwCheck" value="Fire extinguisher available"> Fire extinguisher available</label>
+<label><input type="checkbox" class="ptwCheck" value="Gas test completed where required"> Gas test completed where required</label>
+<label><input type="checkbox" class="ptwCheck" value="Emergency arrangements checked"> Emergency arrangements checked</label>
+<label><input type="checkbox" class="ptwCheck" value="Barricading provided"> Barricading provided</label>
+
+<textarea id="ptwPrecautions" placeholder="Additional safety precautions"></textarea>
+
+<select id="ptwApproval">
+<option>Pending Approval</option>
+<option>Approved</option>
+<option>Rejected</option>
+</select>
+
+<select id="ptwStatus">
+<option>Open</option>
+<option>Suspended</option>
+<option>Closed</option>
+</select>
+
+<button onclick="savePTW()">Save Work Permit</button>
+</div>
+
+<div id="ptwList"></div>
+</div>
+
+
+<!-- INSPECTION -->
+<div class="page hidden" id="inspection">
+<h2>Daily Safety Inspection</h2>
+<div class="card">
+<input type="date" id="inspDate">
+<input id="inspArea" placeholder="Inspection Area">
+<h3>Checklist</h3>
+<label><input type="checkbox" class="check" value="PPE compliance" style="width:auto"> PPE compliance</label><br>
+<label><input type="checkbox" class="check" value="Fire extinguisher access" style="width:auto"> Fire extinguisher access</label><br>
+<label><input type="checkbox" class="check" value="Emergency exit access" style="width:auto"> Emergency exit access</label><br>
+<label><input type="checkbox" class="check" value="Machine guards" style="width:auto"> Machine guards</label><br>
+<label><input type="checkbox" class="check" value="Electrical safety" style="width:auto"> Electrical safety</label><br>
+<label><input type="checkbox" class="check" value="Housekeeping" style="width:auto"> Housekeeping</label><br>
+<label><input type="checkbox" class="check" value="Chemical storage" style="width:auto"> Chemical storage</label>
+<textarea id="inspFindings" placeholder="Inspection findings"></textarea>
+<textarea id="inspAction" placeholder="Corrective action"></textarea>
+<input id="inspOfficer" placeholder="Inspected by">
+<input type="file" id="inspPhoto" accept="image/*">
+<button onclick="saveInspection()">Save Inspection</button>
+</div>
+<div id="inspectionList"></div>
+</div>
+
+<!-- TRAINING -->
+<div class="page hidden" id="training">
+<h2>Toolbox Talk & Training</h2>
+<div class="card">
+<input type="date" id="trainDate">
+<input id="trainTopic" placeholder="Training Topic">
+<input id="trainPlant" placeholder="Plant / Department">
+<input id="trainTrainer" placeholder="Trainer">
+<input type="number" id="trainCount" placeholder="Attendees">
+<textarea id="trainRemarks" placeholder="Remarks"></textarea>
+<button onclick="saveTraining()">Save Training</button>
+</div>
+<div id="trainingList"></div>
+</div>
+
+<!-- DUTIES -->
+<div class="page hidden" id="duties">
+<h2>Safety Officer Daily Duties</h2>
+<div class="card">
+<div id="dutyChecks">
+<label><input type="checkbox" class="duty" value="Workplace safety round" style="width:auto"> Workplace safety round</label><br>
+<label><input type="checkbox" class="duty" value="PPE compliance check" style="width:auto"> PPE compliance check</label><br>
+<label><input type="checkbox" class="duty" value="PTW verification" style="width:auto"> PTW verification</label><br>
+<label><input type="checkbox" class="duty" value="Fire points and emergency access" style="width:auto"> Fire points and emergency access</label><br>
+<label><input type="checkbox" class="duty" value="Machine safety check" style="width:auto"> Machine safety check</label><br>
+<label><input type="checkbox" class="duty" value="Corrective action follow-up" style="width:auto"> Corrective action follow-up</label><br>
+<label><input type="checkbox" class="duty" value="Safety report submission" style="width:auto"> Safety report submission</label>
+</div>
+<button onclick="saveDuties()">Save Today's Duties</button>
+</div>
+<div id="dutyList"></div>
+</div>
+
+<!-- ACTIVITY LOG -->
+<div class="page hidden" id="logs">
+<h2>Activity Log</h2>
+<div class="card">
+<p class="small">Records actions performed inside this app on this browser.</p>
+<div id="activityList"></div>
+</div>
+</div>
+
+<!-- REPORTS -->
+<div class="page hidden" id="reports">
+<h2>Reports & Backup</h2>
+<div class="card">
+<h3>Download Data Backup</h3>
+<button onclick="exportData()">Download JSON Backup</button>
+<h3>Restore Backup</h3>
+<textarea id="backupText" placeholder="Paste your PEPS JSON backup here..." style="width:100%;height:180px;padding:10px;"></textarea>
+<button onclick="importData()">Restore Data</button>
+</div>
+<div class="card">
+<h3>Data Storage</h3>
+<p class="small">This prototype stores records in this browser on this phone. It does not automatically sync with other devices. Take regular backups.</p>
+<button class="danger" onclick="clearData()">Clear All Data</button>
+</div>
+</div>
+
+<footer>PEPS SAFETY MANAGEMENT • WORK SAFE • GO HOME SAFE</footer>
+</section>
+
+<script>
+const tables=['employees','observations','incidents','ptw','inspection','training','duties','logs'];
+function read(k){try{return JSON.parse(localStorage.getItem('peps_'+k)||'[]')}catch(e){return []}}
+function write(k,v){localStorage.setItem('peps_'+k,JSON.stringify(v))}
+function value(id){return document.getElementById(id).value.trim()}
+function logAction(action){
+ let a=read('logs');
+ a.unshift({action,user:sessionStorage.getItem('pepsUser')||'User',time:new Date().toLocaleString()});
+ write('logs',a.slice(0,500));renderLogs();
+}
+function login(){
+ let u=value('username'),p=value('password'),r=value('role');
+ if(!u||!p){alert('Enter username and password');return}
+ if(u!=='admin'||p!=='peps123'){
+ alert('Demo login: username admin, password peps123');return
+ }
+ sessionStorage.setItem('pepsUser',u);
+ sessionStorage.setItem('pepsRole',r);
+ document.getElementById('loginPage').style.display='none';
+ document.getElementById('app').style.display='block';
+ document.getElementById('welcome').textContent='Welcome '+u+' • '+r;
+ logAction('Logged in');
+ renderAll();
+}
+function logout(){
+ logAction('Logged out');
+ sessionStorage.clear();
+ document.getElementById('app').style.display='none';
+ document.getElementById('loginPage').style.display='flex';
+}
+function showPage(id,btn){
+ document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+ document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+ btn.classList.add('active');
+}
+function add(k,obj,msg){
+ obj.createdAt=new Date().toISOString();
+ obj.createdBy=sessionStorage.getItem('pepsUser')||'User';
+ let a=read(k);a.unshift(obj);write(k,a);
+ logAction(msg);renderAll();alert(msg+' saved');
+}
+function photo(id,callback){
+ let f=document.getElementById(id).files[0];
+ if(!f){callback('');return}
+ if(f.size>700000){alert('Choose a photo smaller than 700 KB');callback('');return}
+ let r=new FileReader();r.onload=()=>callback(r.result);r.readAsDataURL(f);
+}
+function saveEmployee(){
+ let name=value('empName');if(!name){alert('Enter employee name');return}
+ add('employees',{name,id:value('empId'),plant:value('empPlant'),shift:value('empShift'),designation:value('empDesignation')},'Employee registered');
+ ['empName','empId','empDesignation'].forEach(x=>document.getElementById(x).value='');
+}
+function saveObservation(){
+ if(!value('obsDetails')){alert('Enter observation details');return}
+ photo('obsPhoto',pic=>add('observations',{date:value('obsDate'),plant:value('obsPlant'),type:value('obsType'),details:value('obsDetails'),action:value('obsAction'),owner:value('obsOwner'),photo:pic},'Observation submitted'));
+}
+function saveIncident(){
+ if(!value('incDetails')){alert('Enter incident details');return}
+ photo('incPhoto',pic=>add('incidents',{date:value('incDate'),plant:value('incPlant'),type:value('incType'),person:value('incPerson'),details:value('incDetails'),action:value('incAction'),owner:value('incOwner'),photo:pic},'Incident reported'));
+}
+
+function savePTW(){
+ const location=value('ptwLocation');
+ const start=value('ptwStart');
+ const end=value('ptwEnd');
+
+ if(!location){
+  alert('Enter work location');
+  return;
+ }
+
+ if(start && end && new Date(end)<=new Date(start)){
+  alert('Permit end time must be after start time');
+  return;
+ }
+
+ const precautions=Array.from(
+ document.querySelectorAll('.ptwCheck:checked')
+ ).map(x=>x.value);
+
+ add('ptw',{
+ number:value('ptwNo'),
+ plant:value('ptwPlant'),
+ location:location,
+ type:value('ptwType'),
+ risk:value('ptwRisk'),
+ contractor:value('ptwContractor'),
+ supervisor:value('ptwSupervisor'),
+ issuer:value('ptwIssuer'),
+ start:start,
+ end:end,
+ precautions:precautions.join(', '),
+ additionalPrecautions:value('ptwPrecautions'),
+ approval:value('ptwApproval'),
+ status:value('ptwStatus')
+ },'PTW record added');
+
+ document.querySelectorAll('.ptwCheck').forEach(x=>x.checked=false);
+}
+
+function saveInspection(){
+ let checks=[...document.querySelectorAll('.check:checked')].map(x=>x.value);
+ if(!value('inspArea')){alert('Enter inspection area');return}
+ photo('inspPhoto',pic=>add('inspection',{date:value('inspDate'),area:value('inspArea'),checks,findings:value('inspFindings'),action:value('inspAction'),officer:value('inspOfficer'),photo:pic},'Inspection saved'));
+}
+function saveTraining(){
+ if(!value('trainTopic')){alert('Enter training topic');return}
+ add('training',{date:value('trainDate'),topic:value('trainTopic'),plant:value('trainPlant'),trainer:value('trainTrainer'),attendees:value('trainCount'),remarks:value('trainRemarks')},'Training record added');
+}
+function saveDuties(){
+ let done=[...document.querySelectorAll('.duty:checked')].map(x=>x.value);
+ add('duties',{date:new Date().toLocaleDateString(),done},'Daily duties saved');
+}
+function escapeHTML(s){
+ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function renderList(k,id,fields){
+ let a=read(k),el=document.getElementById(id);
+ if(!a.length){el.innerHTML='<p class="small">No records available.</p>';return}
+ el.innerHTML=a.map((o,i)=>'<div class="item"><b>'+escapeHTML(fields.map(f=>o[f]).filter(Boolean).slice(0,2).join(' • '))+'</b>'+
+ fields.slice(2).filter(f=>o[f]!==undefined&&o[f]!==''&&o[f]!==null).map(f=>'<p class="small">'+escapeHTML(f)+': '+escapeHTML(Array.isArray(o[f])?o[f].join(', '):o[f])+'</p>').join('')+
+ (o.photo?'<img class="preview" src="'+o.photo+'" alt="Evidence photo">':'')+
+ '<button class="danger" onclick="removeRecord(\''+k+'\','+i+')">Delete</button></div>').join('');
+}
+function renderLogs(){
+ let a=read('logs');
+ document.getElementById('activityList').innerHTML=a.length?a.map(o=>'<div class="item"><b>'+escapeHTML(o.action)+'</b><p class="small">'+escapeHTML(o.user)+' • '+escapeHTML(o.time)+'</p></div>').join(''):'<p class="small">No activity yet.</p>';
+}
+function removeRecord(k,i){
+ if(!confirm('Delete this record?'))return;
+ let a=read(k);a.splice(i,1);write(k,a);logAction('Deleted a record from '+k);renderAll();
+}
+
+function renderAll(){
+ renderList('employees','employeeList',['name','plant','id','shift','designation']);
+ renderList('observations','observationList',['type','plant','date','details','action','owner']);
+ renderList('incidents','incidentList',['type','plant','date','person','details','action','owner']);
+ renderList('ptw','ptwList',[
+'number','plant','location','type','risk',
+'contractor','supervisor','issuer','start',
+'end','precautions','approval','status'
+]);
+ renderList('inspection','inspectionList',['area','date','officer','checks','findings','action']);
+ renderList('training','trainingList',['topic','date','plant','trainer','attendees','remarks']);
+ renderList('duties','dutyList',['date','done']);
+
+ const employees=read('employees');
+ const observations=read('observations');
+ const incidents=read('incidents');
+ const ptw=read('ptw');
+ const inspections=read('inspection');
+ const training=read('training');
+ const duties=read('duties');
+ const logs=read('logs');
+
+ document.getElementById('totalEmployees').textContent=employees.length;
+ document.getElementById('totalObs').textContent=observations.length;
+ document.getElementById('totalInc').textContent=incidents.length;
+ document.getElementById('totalPTW').textContent=ptw.filter(x=>x.status!=='Closed').length;
+
+ document.getElementById('dashInspections').textContent=inspections.length;
+ document.getElementById('dashTraining').textContent=training.length;
+ document.getElementById('dashClosedPTW').textContent=ptw.filter(x=>x.status==='Closed').length;
+
+ const pending=observations.filter(x=>!x.status||x.status!=='Closed').length+
+ incidents.filter(x=>!x.status||x.status!=='Closed').length;
+
+ document.getElementById('dashPending').textContent=pending;
+
+ const plants=['Foam Plant','Spring Unit','Old Cutting','Curing Yard','Quilting / Pillow','Mattress Dispatch','Injection Moulding','STP','Godown'];
+
+ document.getElementById('plantDashboard').innerHTML=plants.map(p=>{
+ const count=observations.filter(x=>x.plant===p).length+
+ incidents.filter(x=>x.plant===p).length;
+ return '<p style="padding:10px;border-bottom:1px solid #ddd"><b>'+p+'</b><span style="float:right;font-weight:bold">'+count+' Records</span></p>';
+ }).join('');
+
+ const monthNames=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ const now=new Date();
+ let monthly=monthNames.map((m,i)=>{
+ const count=incidents.filter(x=>{
+ const d=new Date(x.date);
+ return !isNaN(d)&&d.getMonth()===i&&d.getFullYear()===now.getFullYear();
+ }).length;
+ return `<div style="margin:8px 0">${m}
+ <div style="background:#e5e7eb;height:12px;border-radius:8px;overflow:hidden">
+ <div style="background:#e67e22;width:${Math.min(count*10,100)}%;height:12px"></div>
+ </div> ${count} incidents</div>`;
+ }).join('');
+
+ document.getElementById('monthlyDashboard').innerHTML=monthly;
+
+ document.getElementById('recentDashboard').innerHTML=
+ logs.slice(-5).reverse().map(x=>
+ `<p>${x.action||'Activity'} <br><small>${x.user||'User'} • ${x.time||''}</small></p>`
+ ).join('')||'<p>No recent activities</p>';
+
+  renderSafetyScore();
+ renderLogs();
+}
+  function renderSafetyScore(){
+ const score = Math.min(100,
+   read('inspection').length * 5 +
+   read('training').length * 5 +
+   read('ptw').filter(x=>x.status==='Closed').length * 5
+ );
+
+ document.getElementById('safetyScore').textContent=score+'/100';
+
+ document.getElementById('safetyScoreText').textContent=
+ 'Demo activity index based on inspections, training and closed PTW records.';
+  }
+
+function shareWhatsApp(){
+ let msg=value('waMessage');if(!msg){alert('Enter safety message');return}
+ let text='PEPS SAFETY UPDATE\nPlant: '+value('waPlant')+'\nMessage: '+msg;
+ window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
+ logAction('Prepared WhatsApp safety update');
+}
+  
+
+function exportData(){
+  try {
+    let data = {
+      app: 'PEPS Safety Management',
+      exportedAt: new Date().toISOString()
+    };
+
+    tables.forEach(k => {
+      data[k] = read(k);
+    });
+
+    let json = JSON.stringify(data, null, 2);
+
+    let area = document.createElement('textarea');
+    area.value = json;
+    area.style.position = 'fixed';
+    area.style.left = '5px';
+    area.style.top = '5px';
+    area.style.width = '90%';
+    area.style.height = '70vh';
+    area.style.zIndex = '99999';
+
+    document.body.appendChild(area);
+    area.focus();
+    area.select();
+
+    alert('Backup ready. Copy the selected text.');
+
+    logAction('Backup prepared');
+
+  } catch(error) {
+    alert('Backup Error: ' + error.message);
+  }
+}
+
+
+
+function importData(){
+  try {
+    const text = document.getElementById('backupText').value.trim();
+    if (!text) {
+      alert('Please paste your JSON backup first.');
+      return;
+    }
+
+    const data = JSON.parse(text);
+
+    if (data.app !== 'PEPS Safety Management') {
+      alert('Invalid PEPS backup.');
+      return;
+    }
+
+    if (!confirm('Restore backup? Existing records will be replaced.')) return;
+
+    tables.forEach(k => {
+    write(k, Array.isArray(data[k]) ? data[k] : []);
+    });
+
+    alert('Backup restored successfully!');
+
+document.getElementById('loginPage').style.display='none';
+document.getElementById('app').style.display='block';
+document.getElementById('welcome').textContent='Welcome '+(sessionStorage.getItem('pepsUser')||'admin')+' • '+(sessionStorage.getItem('pepsRole')||'Admin');
+
+renderAll();
+
+  } catch(error) {
+    alert('Restore Error: ' + error.message);
+  }
+}
+
+
+function clearData(){
+ if(!confirm('Delete all PEPS app records from this browser?'))return;
+ tables.forEach(k=>localStorage.removeItem('peps_'+k));
+ renderAll();alert('App records cleared');
+}
+renderAll();
+</script>
+</body>
+</html>
